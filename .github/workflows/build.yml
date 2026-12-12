@@ -12,11 +12,15 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - name: Unzip the uploaded project
         id: src
         run: |
           set -e
-          ZIP=$(ls -t ./*.zip 2>/dev/null | head -n1 || true)
+          # the zip that was added / changed most recently, otherwise any zip in the repo root
+          ZIP=$(git log -1 --name-only --pretty=format: --diff-filter=AM -- '*.zip' | grep . | head -n1 || true)
+          if [ -z "$ZIP" ]; then ZIP=$(ls -t ./*.zip 2>/dev/null | head -n1 || true); fi
           if [ -n "$ZIP" ]; then
             echo "Unzipping $ZIP"
             mkdir -p "$RUNNER_TEMP/proj"
